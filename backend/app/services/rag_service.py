@@ -71,26 +71,20 @@ def generate_rag_answer(
     # 3. If API key is available, attempt Gemini generation
     if api_key:
         try:
-            import google.generativeai as genai
-            genai.configure(api_key=api_key)
-
             # Build conversational turns
             messages_payload = []
             if chat_history:
-                # Include last 4 turns for context memory
                 for turn in chat_history[-4:]:
                     role = "user" if turn.role.lower() in ("user", "human") else "model"
-                    messages_payload.append({"role": role, "parts": [turn.content]})
+                    messages_payload.append({"role": role, "parts": [{"text": turn.content}]})
 
-            # Current turn with ground context
             user_prompt = (
                 f"CONTEXT FROM ENTERPRISE LAKEHOUSE (Gold Layer):\n"
                 f"{context_str}\n\n"
                 f"USER QUESTION: {message}"
             )
-            messages_payload.append({"role": "user", "parts": [user_prompt]})
+            messages_payload.append({"role": "user", "parts": [{"text": user_prompt}]})
 
-            # Try gemini-2.5-flash or available flash models
             model_candidates = [
                 "models/gemini-2.5-flash",
                 "gemini-2.5-flash",
@@ -102,19 +96,42 @@ def generate_rag_answer(
             response_text = None
             used_candidate = None
 
-            for candidate in model_candidates:
-                try:
-                    model = genai.GenerativeModel(
-                        model_name=candidate,
-                        system_instruction=SYSTEM_INSTRUCTION
-                    )
-                    response = model.generate_content(messages_payload)
-                    response_text = response.text
-                    used_candidate = candidate
-                    break
-                except Exception as cand_err:
-                    logger.debug(f"Candidate {candidate} failed: {cand_err}")
-                    continue
+            try:
+                import google.generativeai as genai
+                genai.configure(api_key=api_key)
+                sdk_payload = [{"role": m["role"], "parts": [p["text"] for p in m["parts"]]} for m in messages_payload]
+                for candidate in model_candidates:
+                    try:
+                        model = genai.GenerativeModel(
+                            model_name=candidate,
+                            system_instruction=SYSTEM_INSTRUCTION
+                        )
+                        response = model.generate_content(sdk_payload)
+                        response_text = response.text
+                        used_candidate = candidate
+                        break
+                    except Exception as cand_err:
+                        logger.debug(f"Candidate {candidate} failed: {cand_err}")
+                        continue
+            except ImportError:
+                import json
+                import urllib.request
+                for candidate in ["gemini-2.5-flash", "gemini-1.5-flash"]:
+                    try:
+                        url = f"https://generativelanguage.googleapis.com/v1beta/models/{candidate}:generateContent?key={api_key}"
+                        body = json.dumps({
+                            "system_instruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
+                            "contents": messages_payload,
+                        }).encode("utf-8")
+                        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+                        with urllib.request.urlopen(req, timeout=25) as resp:
+                            data = json.loads(resp.read().decode("utf-8"))
+                            response_text = data["candidates"][0]["content"]["parts"][0]["text"]
+                            used_candidate = candidate
+                            break
+                    except Exception as rest_err:
+                        logger.debug(f"REST candidate {candidate} failed: {rest_err}")
+                        continue
 
             if response_text is not None:
                 duration_ms = round((time.time() - start_time) * 1000, 2)

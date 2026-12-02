@@ -48,13 +48,22 @@ async def upload_document(
         try:
             raw_bytes = await file.read()
             if filename.lower().endswith(".pdf"):
-                import fitz  # PyMuPDF
-                doc = fitz.open(stream=raw_bytes, filetype="pdf")
                 pages_text = []
-                for page_num in range(len(doc)):
-                    page_text = doc[page_num].get_text()
-                    if page_text.strip():
-                        pages_text.append(page_text.strip())
+                try:
+                    import fitz  # PyMuPDF
+                    doc = fitz.open(stream=raw_bytes, filetype="pdf")
+                    for page_num in range(len(doc)):
+                        page_text = doc[page_num].get_text()
+                        if page_text.strip():
+                            pages_text.append(page_text.strip())
+                except ImportError:
+                    import io
+                    from pypdf import PdfReader
+                    reader = PdfReader(io.BytesIO(raw_bytes))
+                    for page in reader.pages:
+                        page_text = page.extract_text() or ""
+                        if page_text.strip():
+                            pages_text.append(page_text.strip())
                 content = "\n\n".join(pages_text)
                 if not content.strip():
                     raise ValueError("PDF file appears to be empty or contains only non-extractable raster images.")
