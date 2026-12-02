@@ -1,0 +1,17 @@
+{
+  "commit_version": 11,
+  "timestamp": "2026-09-26T13:18:48.674712+00:00",
+  "engine": "DeltaLake_Simulated_v1.0",
+  "operation": "DELTA_MERGE_UPSERT",
+  "metrics": {
+    "num_records_added": 0,
+    "num_records_updated": 50,
+    "total_records": 50
+  },
+  "target_file": "C:\\Users\\HP\\OneDrive\\Desktop\\Enterprise AI Lakehouse\\backend\\data\\gold\\gold_vectors.parquet",
+  "details": {
+    "join_key": "chunk_id",
+    "matched_updates": 50,
+    "unmatched_inserts": 0
+  }
+}

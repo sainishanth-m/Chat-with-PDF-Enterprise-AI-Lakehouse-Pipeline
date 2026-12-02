@@ -1,0 +1,17 @@
+{
+  "commit_version": 6,
+  "timestamp": "2026-09-26T13:34:35.205474+00:00",
+  "engine": "DeltaLake_Simulated_v1.0",
+  "operation": "PROCESS_SILVER_CHUNKING",
+  "metrics": {
+    "num_records_added": 65,
+    "num_records_updated": 0,
+    "total_records": 65
+  },
+  "target_file": "C:\\Users\\HP\\OneDrive\\Desktop\\Enterprise AI Lakehouse\\backend\\data\\silver\\silver_chunks.parquet",
+  "details": {
+    "chunk_size_words": 40,
+    "chunk_overlap_words": 10,
+    "source_documents_processed": 8
+  }
+}

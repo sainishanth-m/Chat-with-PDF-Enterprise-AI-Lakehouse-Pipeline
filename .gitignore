@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Build outputs
+frontend/dist/
+dist/
+build/
+
+# Environment variables (NEVER commit secrets)
+.env
+.env.*
+backend/.env
+backend/.env.*
+
+# Python cache & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Vercel & IDE
+.vercel/
+.DS_Store
+Thumbs.db

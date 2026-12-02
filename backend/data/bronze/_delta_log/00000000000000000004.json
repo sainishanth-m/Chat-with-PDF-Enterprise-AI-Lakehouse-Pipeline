@@ -1,0 +1,15 @@
+{
+  "commit_version": 4,
+  "timestamp": "2026-09-26T13:15:51.155822+00:00",
+  "engine": "DeltaLake_Simulated_v1.0",
+  "operation": "WRITE_APPEND",
+  "metrics": {
+    "num_records_added": 1,
+    "num_records_updated": 0,
+    "total_records": 6
+  },
+  "target_file": "C:\\Users\\HP\\OneDrive\\Desktop\\Enterprise AI Lakehouse\\backend\\data\\bronze\\bronze_records.parquet",
+  "details": {
+    "source_batches": 1
+  }
+}
